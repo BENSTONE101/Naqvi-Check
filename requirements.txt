@@ -1,0 +1,17 @@
+--extra-index-url https://download.pytorch.org/whl/cu128
+torch
+transformers
+safetensors
+sentencepiece
+protobuf
+accelerate
+fastapi
+uvicorn
+python-multipart
+pypdf
+pymupdf
+python-docx
+httpx
+beautifulsoup4
+scikit-learn
+ddgs

@@ -1,0 +1,1564 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Naqvi Check — Native PDF &amp; LaTeX AI &amp; Plagiarism Checker</title>
+<style>
+  :root {
+    --bg: #e2e8f0;
+    --surface: #ffffff;
+    --border: #cbd5e1;
+    --text: #0f172a;
+    --muted: #64748b;
+    --crimson: #e11d48;
+    --crimson-soft: #fff1f2;
+    --cyan: #0891b2;
+    --purple: #9333ea;
+    --amber: #d97706;
+    --green: #059669;
+    --dark: #0f172a;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+  header {
+    background: var(--dark);
+    color: #fff;
+    padding: 9px 18px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    border-bottom: 1px solid #1e293b;
+    flex-shrink: 0;
+  }
+  .brand { display: flex; align-items: center; gap: 9px; font-weight: 800; font-size: 15.5px; letter-spacing: -0.02em; }
+  .brand-mark {
+    width: 27px; height: 27px; border-radius: 7px;
+    background: linear-gradient(135deg, #e11d48, #0891b2);
+    display: grid; place-items: center; font-size: 14px; font-weight: 900;
+  }
+  .tag-red { background: #e11d48; font-size: 10px; padding: 2px 6px; border-radius: 4px; text-transform: uppercase; letter-spacing: 0.04em; color: #fff; }
+  .tag-green { background: #059669; font-size: 10px; padding: 2px 6px; border-radius: 4px; text-transform: uppercase; color: #fff; }
+  .header-right { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .status-pill {
+    display: inline-flex; align-items: center; gap: 7px;
+    background: #1e293b; border: 1px solid #334155; color: #e2e8f0;
+    font-size: 11.5px; padding: 5px 10px; border-radius: 999px;
+  }
+  .dot { width: 8px; height: 8px; border-radius: 50%; background: #f59e0b; }
+  .dot.ready { background: #10b981; box-shadow: 0 0 8px #10b981; }
+  .dot.error { background: #ef4444; }
+  .btn {
+    border: 1px solid #cbd5e1; background: #fff; color: var(--text);
+    padding: 6px 11px; border-radius: 7px; font-size: 12px; font-weight: 600;
+    cursor: pointer; display: inline-flex; align-items: center; gap: 5px; transition: 0.15s;
+  }
+  .btn:hover { background: #f8fafc; }
+  .btn-dark { background: #1e293b; border-color: #334155; color: #f8fafc; }
+  .btn-dark:hover { background: #334155; }
+  .btn-primary { background: var(--crimson); border-color: var(--crimson); color: #fff; }
+  .btn-primary:hover { background: #be123c; }
+  .btn-cyan { background: var(--cyan); border-color: var(--cyan); color: #fff; }
+  .btn-cyan:hover { background: #0e7490; }
+  .btn:disabled { opacity: 0.55; cursor: not-allowed; }
+  select.hdr-select {
+    background: #1e293b; color: #fff; border: 1px solid #334155;
+    padding: 6px 9px; border-radius: 7px; font-size: 12px; font-weight: 600;
+  }
+
+  main {
+    flex: 1;
+    display: grid;
+    grid-template-columns: 1fr 415px;
+    min-height: 0;
+  }
+  .canvas-col {
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    overflow: hidden;
+    border-right: 1px solid var(--border);
+    position: relative;
+  }
+  .subbar {
+    background: #fff;
+    border-bottom: 1px solid var(--border);
+    padding: 7px 16px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+    flex-shrink: 0;
+  }
+  .tabs { display: flex; gap: 4px; background: #f1f5f9; padding: 3px; border-radius: 8px; }
+  .tab {
+    border: none; background: transparent; padding: 5px 11px; border-radius: 6px;
+    font-size: 12px; font-weight: 600; color: var(--muted); cursor: pointer;
+  }
+  .tab.active { background: #fff; color: var(--text); box-shadow: 0 1px 2px rgba(0,0,0,0.08); }
+  .pdf-tools { display: flex; align-items: center; gap: 6px; font-size: 12px; }
+  .canvas-scroll {
+    flex: 1;
+    overflow-y: auto;
+    padding: 20px;
+  }
+  .paper {
+    max-width: 860px;
+    margin: 0 auto;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    box-shadow: 0 4px 18px rgba(15, 23, 42, 0.08);
+    padding: 26px 30px;
+  }
+
+  /* Native PDF Page Stack with Direct Overlay Highlights */
+  .pdf-viewer-wrap {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 18px;
+  }
+  .pdf-legend-bar {
+    width: 100%;
+    max-width: 880px;
+    background: #fff;
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    padding: 10px 14px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    font-size: 12px;
+  }
+  .pdf-page-card {
+    position: relative;
+    background: #fff;
+    box-shadow: 0 6px 24px rgba(15, 23, 42, 0.16);
+    border: 1px solid #cbd5e1;
+    border-radius: 4px;
+    overflow: hidden;
+    user-select: none;
+  }
+  .pdf-page-card img {
+    display: block;
+    width: 100%;
+    height: auto;
+    pointer-events: none;
+  }
+  .pdf-page-label {
+    position: absolute;
+    bottom: 8px; right: 10px;
+    background: rgba(15, 23, 42, 0.72);
+    color: #fff;
+    font-size: 11px;
+    font-weight: 700;
+    padding: 2px 8px;
+    border-radius: 99px;
+    pointer-events: none;
+    z-index: 6;
+  }
+  .pdf-overlay-layer {
+    position: absolute;
+    inset: 0;
+    z-index: 4;
+  }
+  .hl-rect {
+    position: absolute;
+    cursor: pointer;
+    border-radius: 2px;
+    mix-blend-mode: multiply;
+    transition: opacity 0.12s, outline 0.12s;
+  }
+  .hl-rect:hover {
+    opacity: 0.95 !important;
+    outline: 1.5px solid #0f172a;
+    z-index: 12;
+  }
+  .hl-rect.selected {
+    outline: 2.5px solid #0f172a;
+    z-index: 15;
+  }
+  .hl-ai-gen { background: rgba(6, 182, 212, 0.34); border-bottom: 2px solid rgba(8, 145, 178, 0.85); }
+  .hl-ai-para { background: rgba(168, 85, 247, 0.34); border-bottom: 2px solid rgba(147, 51, 234, 0.85); }
+  .hl-ai-mix { background: rgba(245, 158, 11, 0.22); }
+  .pdf-rank-badge {
+    position: absolute;
+    color: #fff;
+    font-size: 10px;
+    font-weight: 800;
+    min-width: 17px;
+    height: 17px;
+    padding: 0 4px;
+    border-radius: 4px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 10;
+    cursor: pointer;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.3);
+    transform: translate(-105%, -5%);
+  }
+
+  /* Pinned Bottom Forensic Inspector Drawer */
+  /* AI vs Human Authorship Breakdown Card */
+  .authorship-box {
+    border: 1px solid #cbd5e1;
+    border-radius: 10px;
+    padding: 12px 13px;
+    background: linear-gradient(180deg, #ffffff 0%, #f8fafc 100%);
+  }
+  .authorship-head {
+    display: flex; justify-content: space-between; align-items: center;
+    font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.04em; color: #334155;
+    margin-bottom: 8px;
+  }
+  .authorship-grid {
+    display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 7px; margin-bottom: 9px;
+  }
+  .auth-stat {
+    border-radius: 8px; padding: 8px 9px; border: 1px solid #e2e8f0; text-align: center;
+  }
+  .auth-stat.hum { background: #ecfdf5; border-color: #a7f3d0; }
+  .auth-stat.ai-st { background: #ecfeff; border-color: #a5f3fc; }
+  .auth-stat.mix-st { background: #fffbeb; border-color: #fde68a; }
+  .auth-stat .pct { font-size: 21px; font-weight: 900; line-height: 1.1; }
+  .auth-stat.hum .pct { color: #059669; }
+  .auth-stat.ai-st .pct { color: #0891b2; }
+  .auth-stat.mix-st .pct { color: #d97706; }
+  .auth-stat .lbl { font-size: 10px; font-weight: 700; text-transform: uppercase; color: #475569; margin-top: 2px; }
+  .auth-stat .wc { font-size: 10px; color: #64748b; }
+  .comp-bar {
+    height: 10px; border-radius: 99px; background: #e2e8f0; overflow: hidden; display: flex;
+  }
+  .comp-hum { background: #10b981; }
+  .comp-mix { background: #f59e0b; }
+  .comp-aigen { background: #06b6d4; }
+  .comp-aipara { background: #9333ea; }
+  .privacy-pill {
+    display: inline-flex; align-items: center; gap: 5px;
+    background: #ecfdf5; border: 1px solid #a7f3d0; color: #065f46;
+    font-size: 11px; font-weight: 600; padding: 4px 9px; border-radius: 7px; margin-bottom: 12px;
+  }
+  .hints-box {
+    margin-top: 9px; padding: 9px 11px; border-radius: 8px;
+    background: #f0fdfa; border: 1px solid #99f6e4; font-size: 12px;
+  }
+  .hints-box ul { margin: 5px 0 0 18px; padding: 0; }
+  .hints-box li { margin-bottom: 3px; color: #115e59; }
+  .alt-card {
+    margin-top: 7px; padding: 8px 10px; border-radius: 7px;
+    background: #fff; border: 1px solid #cbd5e1; font-size: 12px;
+  }
+  .alt-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px; gap: 8px; }
+
+  .inspector-drawer {
+    position: sticky;
+    bottom: 0;
+    background: #fff;
+    border-top: 2px solid #0f172a;
+    box-shadow: 0 -6px 24px rgba(15, 23, 42, 0.14);
+    padding: 13px 18px;
+    font-size: 12.5px;
+    display: none;
+    z-index: 25;
+    max-height: 330px;
+    overflow-y: auto;
+  }
+  .inspector-drawer h4 { margin: 0 0 8px; font-size: 13px; display: flex; justify-content: space-between; align-items: center; }
+  .diff-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 8px; }
+  .diff-box { background: #f8fafc; border: 1px solid var(--border); border-radius: 7px; padding: 9px; font-size: 12px; line-height: 1.45; }
+  .diff-box small { display: block; font-weight: 700; color: var(--muted); margin-bottom: 3px; text-transform: uppercase; font-size: 10px; }
+
+  /* Upload / Input Panel */
+  .dropzone {
+    border: 2px dashed #94a3b8;
+    border-radius: 10px;
+    padding: 18px;
+    text-align: center;
+    background: #f8fafc;
+    cursor: pointer;
+    margin-bottom: 14px;
+    transition: 0.15s;
+  }
+  .dropzone.drag { border-color: var(--crimson); background: var(--crimson-soft); }
+  .dropzone strong { color: var(--crimson); }
+  textarea#inputText {
+    width: 100%;
+    min-height: 250px;
+    border: 1px solid #cbd5e1;
+    border-radius: 9px;
+    padding: 13px;
+    font-family: inherit;
+    font-size: 14px;
+    line-height: 1.6;
+    resize: vertical;
+  }
+  .controls-grid {
+    display: flex; flex-wrap: wrap; gap: 9px 15px;
+    margin-top: 12px; padding: 11px 13px; background: #f8fafc;
+    border: 1px solid var(--border); border-radius: 9px; font-size: 12.5px;
+    align-items: center;
+  }
+  .controls-grid label { display: inline-flex; align-items: center; gap: 5px; cursor: pointer; font-weight: 500; }
+  .controls-grid input[type="number"] { width: 52px; padding: 3px 5px; border: 1px solid #cbd5e1; border-radius: 5px; }
+  .action-row { display: flex; justify-content: space-between; align-items: center; margin-top: 14px; gap: 12px; }
+
+  /* Plain-text fallback view (for pasted text or TXT/DOCX preview) */
+  .legend { display: flex; gap: 12px; flex-wrap: wrap; font-size: 12px; align-items: center; }
+  .legend span { display: inline-flex; align-items: center; gap: 5px; }
+  .sw { width: 12px; height: 12px; border-radius: 3px; display: inline-block; }
+  .annotated-body { font-size: 15px; line-height: 1.85; white-space: pre-wrap; word-wrap: break-word; }
+  /* Native LaTeX source view */
+  .tex-source-box {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 13px;
+    line-height: 1.7;
+    white-space: pre-wrap;
+    word-wrap: break-word;
+    background: #f8fafc;
+    border: 1px solid #cbd5e1;
+    border-radius: 9px;
+    padding: 16px 18px;
+    color: #1e293b;
+  }
+  .seg-sent { border-radius: 3px; padding: 1px 2px; cursor: pointer; }
+  .seg-sent.selected { outline: 2px solid #0f172a; }
+  .ai-gen { background: rgba(8, 145, 178, 0.22); border-bottom: 2px solid #0891b2; }
+  .ai-para { background: rgba(147, 51, 234, 0.20); border-bottom: 2px solid #9333ea; }
+  .ai-mix { background: rgba(217, 119, 6, 0.14); }
+  .src-badge {
+    display: inline-flex; align-items: center; justify-content: center;
+    color: #fff; font-size: 10.5px; font-weight: 800;
+    min-width: 18px; height: 18px; padding: 0 5px; border-radius: 4px;
+    margin-right: 4px; vertical-align: 1px; user-select: none;
+  }
+
+  /* Right Turnitin Sidebar */
+  .sidebar {
+    background: #fff;
+    overflow-y: auto;
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+  .score-strip { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .score-card { border-radius: 10px; padding: 12px 13px; border: 1px solid var(--border); }
+  .score-card.sim { background: var(--crimson-soft); border-color: #fecdd3; }
+  .score-card.ai { background: #ecfeff; border-color: #a5f3fc; }
+  .score-label { font-size: 10.5px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; color: var(--muted); }
+  .score-val { font-size: 32px; font-weight: 900; line-height: 1.1; margin: 3px 0 2px; }
+  .score-card.sim .score-val { color: var(--crimson); }
+  .score-card.ai .score-val { color: var(--cyan); }
+  .score-sub { font-size: 11px; color: #334155; font-weight: 600; }
+  .ai-split-bar { height: 7px; background: #e2e8f0; border-radius: 99px; overflow: hidden; display: flex; margin-top: 7px; }
+  .ai-split-gen { background: var(--cyan); }
+  .ai-split-para { background: var(--purple); }
+
+  .panel { border: 1px solid #e2e8f0; border-radius: 10px; padding: 12px 13px; background: #fff; }
+  .panel h3 {
+    margin: 0 0 9px; font-size: 12.5px; text-transform: uppercase;
+    letter-spacing: 0.04em; color: #334155;
+    display: flex; justify-content: space-between; align-items: center;
+  }
+  .meter { margin-bottom: 7px; }
+  .meter-head { display: flex; justify-content: space-between; font-size: 11.5px; margin-bottom: 3px; }
+  .meter-track { height: 6.5px; background: #f1f5f9; border-radius: 99px; overflow: hidden; }
+  .meter-fill { height: 100%; border-radius: 99px; }
+  .stats-chips { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 7px; }
+  .chip { background: #f1f5f9; border: 1px solid #e2e8f0; border-radius: 6px; padding: 2px 7px; font-size: 11px; color: #334155; font-weight: 600; }
+  .chip.warn { background: #fff7ed; border-color: #fed7aa; color: #c2410c; }
+  .chip.good { background: #d1fae5; border-color: #a7f3d0; color: #065f46; }
+
+  .source-item {
+    display: flex; gap: 9px; align-items: flex-start;
+    padding: 8px 9px; border: 1px solid #e2e8f0; border-radius: 8px;
+    margin-bottom: 7px; cursor: pointer;
+  }
+  .source-item:hover, .source-item.active { background: #f8fafc; border-color: #0f172a; }
+  .source-info { flex: 1; min-width: 0; }
+  .source-title { font-size: 12px; font-weight: 700; word-break: break-word; }
+  .source-meta { font-size: 11px; color: var(--muted); margin-top: 2px; display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+  .tier-pill { font-size: 9.5px; font-weight: 700; padding: 1px 5px; border-radius: 4px; text-transform: uppercase; }
+  .tier-exact { background: #fee2e2; color: #b91c1c; }
+  .tier-near_exact { background: #ffedd5; color: #c2410c; }
+  .tier-paraphrase { background: #f3e8ff; color: #7e22ce; }
+  .tier-verified { background: #d1fae5; color: #065f46; }
+  .tier-mismatch { background: #fef3c7; color: #b45309; }
+  .tier-unverified { background: #fee2e2; color: #b91c1c; }
+  .source-pct { font-size: 14px; font-weight: 800; flex-shrink: 0; }
+
+  .flag-card { padding: 8px 10px; border-radius: 8px; border-left: 4px solid #ea580c; background: #fff7ed; margin-bottom: 7px; font-size: 11.5px; }
+  .flag-card.critical { border-left-color: #dc2626; background: #fef2f2; }
+  .flag-samples { margin-top: 4px; font-family: ui-monospace, monospace; font-size: 10.5px; color: #7f1d1d; }
+  .cat-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-bottom: 9px; }
+  .cat-box { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 7px; padding: 6px; text-align: center; }
+  .cat-box strong { display: block; font-size: 14px; }
+  .cat-box span { font-size: 10px; color: var(--muted); }
+
+  .cit-row { padding: 7px 9px; border: 1px solid #e2e8f0; border-radius: 7px; margin-bottom: 6px; font-size: 11.5px; }
+
+  /* Modals */
+  .modal-backdrop { position: fixed; inset: 0; background: rgba(15, 23, 42, 0.58); display: none; place-items: center; z-index: 60; }
+  .modal-backdrop.open { display: grid; }
+  .modal {
+    background: #fff; width: min(720px, 94vw); max-height: 86vh;
+    border-radius: 12px; padding: 20px; display: flex; flex-direction: column; gap: 12px;
+    box-shadow: 0 20px 50px rgba(0,0,0,0.28); overflow-y: auto;
+  }
+  .corpus-list { overflow-y: auto; max-height: 220px; border: 1px solid #e2e8f0; border-radius: 8px; }
+  .corpus-row { display: flex; justify-content: space-between; align-items: center; padding: 7px 11px; border-bottom: 1px solid #e2e8f0; font-size: 12.5px; }
+  .corpus-row:last-child { border-bottom: none; }
+  .radar-card { padding: 9px 11px; border: 1px solid #e2e8f0; border-radius: 8px; margin-bottom: 7px; font-size: 12px; display: flex; justify-content: space-between; gap: 10px; align-items: center; }
+  .prog-bar { height: 9px; background: #e2e8f0; border-radius: 99px; overflow: hidden; margin-top: 6px; }
+  .prog-fill { height: 100%; background: linear-gradient(90deg, #0891b2, #e11d48); transition: width 0.3s; }
+
+  .loader-overlay { display: none; align-items: center; justify-content: center; flex-direction: column; padding: 54px 20px; text-align: center; gap: 12px; }
+  .spinner { width: 36px; height: 36px; border: 4px solid #e2e8f0; border-top-color: var(--crimson); border-radius: 50%; animation: spin 0.8s linear infinite; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .empty-note { font-size: 12px; color: var(--muted); text-align: center; padding: 12px 6px; }
+  @media (max-width: 1024px) { main { grid-template-columns: 1fr; overflow-y: auto; } body { height: auto; overflow: auto; } }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="brand">
+    <div class="brand-mark">N</div>
+    <span>Naqvi Check</span>
+    <span class="tag-red">Native PDF &amp; LaTeX</span>
+    <span class="tag-green" id="roboticsBadge" style="display:none">cs.RO Calibrated</span>
+  </div>
+  <div class="header-right">
+    <div class="status-pill" id="engineStatusPill">
+      <span class="dot" id="engineDot"></span>
+      <span id="engineText">Checking RTX GPU...</span>
+    </div>
+    <select class="hdr-select" id="aggressiveness">
+      <option value="ultra_aggressive" selected>Ultra-Aggressive (Zero Mercy)</option>
+      <option value="strict">Strict Academic</option>
+      <option value="balanced">Balanced (Low False Positive)</option>
+    </select>
+    <button class="btn btn-dark" onclick="openRoboticsModal()">Robotics Lab &amp; Updates</button>
+    <button class="btn btn-dark" onclick="openCorpusModal()">Corpus (<span id="corpusCount">0</span>)</button>
+    <button class="btn btn-dark" id="btnNewScan" style="display:none" onclick="showInputView()">New Scan</button>
+    <button class="btn btn-cyan" id="btnDownloadPdf" style="display:none" onclick="downloadAnnotatedPdf()">Download Official PDF Report</button>
+    <button class="btn btn-cyan" id="btnDownloadTex" style="display:none" onclick="downloadAnnotatedTex()">Download Highlighted .tex</button>
+    <button class="btn btn-cyan" id="btnDownloadDocx" style="display:none" onclick="downloadAnnotatedDocx()">Download Highlighted DOCX</button>
+    <button class="btn btn-primary" id="btnExport" style="display:none" onclick="exportHtmlReport()">HTML Report</button>
+  </div>
+</header>
+
+<main>
+  <!-- Left / Center Document Canvas -->
+  <section class="canvas-col">
+    <div class="subbar" id="reportBar" style="display:none">
+      <div class="tabs">
+        <button class="tab active" data-mode="combined" onclick="setViewMode('combined', this)">Combined</button>
+        <button class="tab" data-mode="similarity" onclick="setViewMode('similarity', this)">Similarity Only</button>
+        <button class="tab" data-mode="ai" onclick="setViewMode('ai', this)">AI Writing Only</button>
+        <button class="tab" data-mode="citations" onclick="setViewMode('citations', this)">Citations Audit</button>
+        <button class="tab" data-mode="flags" onclick="setViewMode('flags', this)">Integrity Flags</button>
+      </div>
+      <div class="pdf-tools" id="pdfTools" style="display:none">
+        <select id="pageJump" onchange="jumpToPage(this.value)" style="padding:4px 7px; border-radius:6px; border:1px solid #cbd5e1; font-size:12px;"></select>
+        <button class="btn" style="padding:4px 8px;" onclick="changeZoom(-10)">−</button>
+        <span id="zoomLabel" style="font-weight:700; min-width:38px; text-align:center;">100%</span>
+        <button class="btn" style="padding:4px 8px;" onclick="changeZoom(10)">+</button>
+        <button class="btn" style="padding:4px 8px;" id="btnToggleTextView" onclick="toggleTextFallback()">Text View</button>
+      </div>
+      <div style="font-size:11.5px; color:#64748b" id="scanTiming"></div>
+    </div>
+
+    <div class="canvas-scroll" id="canvasScroll">
+      <!-- Input View -->
+      <div class="paper" id="inputView">
+        <h2 style="margin:0 0 6px; font-size:18.5px;">Naqvi Check — Upload Research Paper (PDF / LaTeX / DOCX)</h2>
+        <div class="privacy-pill">Zero-Retention Local Mode: Uploaded papers are NEVER saved to disk, remembered, or used for training.</div>
+        <p style="margin:0 0 14px; font-size:12.5px; color:var(--muted);">
+          <strong>PDFs</strong> are rendered directly page-by-page with exact 2-column overlays; <strong>LaTeX (.tex)</strong> files (or pasted LaTeX) are highlighted directly inside your <code>.tex</code> source and exportable as Overleaf-ready highlighted <code>.tex</code>. Click any highlighted sentence to see <strong>hints &amp; human-style rewrite alternatives</strong>.
+        </p>
+
+        <div class="dropzone" id="dropzone" onclick="document.getElementById('fileInput').click()">
+          <input type="file" id="fileInput" accept=".pdf,.tex,.latex,.docx,.txt,.md" style="display:none" onchange="handleFileSelect(this.files[0])">
+          <div id="dropzoneLabel">Drop your <strong>PDF, LaTeX (.tex), DOCX, TXT, or MD</strong> research paper here, or click to browse</div>
+        </div>
+
+        <textarea id="inputText" placeholder="Or paste plain text or raw LaTeX source (\begin{document}...) here (minimum 10 words)..."></textarea>
+
+        <div class="controls-grid">
+          <label><input type="checkbox" id="chkResearch" checked> <strong>Research Paper Mode</strong> (skip equations, tables &amp; refs in AI score)</label>
+          <label><input type="checkbox" id="chkAI" checked> AI &amp; Humanizer Ensemble</label>
+          <label><input type="checkbox" id="chkPlag" checked> Plagiarism Scan</label>
+          <label><input type="checkbox" id="chkCitations" checked> Verify References (CrossRef/OpenAlex)</label>
+          <label><input type="checkbox" id="chkWeb" checked> Live Web &amp; Wikipedia</label>
+          <label><input type="checkbox" id="chkAcad" checked> Academic (OpenAlex/CrossRef/arXiv)</label>
+          <label><input type="checkbox" id="chkLocal" checked> Local Corpus</label>
+          <label><input type="checkbox" id="chkExQuotes"> Exclude Quotes</label>
+          <label><input type="checkbox" id="chkExBib" checked> Exclude Bibliography</label>
+          <label>Min words: <input type="number" id="minWords" value="5" min="3" max="20"></label>
+        </div>
+
+        <div class="action-row">
+          <div style="font-size:12px; color:var(--muted)" id="liveWordCount">0 words</div>
+          <div style="display:flex; gap:8px;">
+            <button class="btn" onclick="clearInput()">Clear</button>
+            <button class="btn btn-primary" id="btnScan" onclick="runScan()">Run Aggressive Scan</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Loading Overlay -->
+      <div class="paper loader-overlay" id="loadingView">
+        <div class="spinner"></div>
+        <strong style="font-size:15px;">Scanning Document &amp; Mapping Page Coordinates...</strong>
+        <div style="font-size:12.5px; color:var(--muted); max-width:460px;">
+          Extracting 2-column PDF bounding boxes, running DeBERTa-v3-large + Qwen2.5 Fast-DetectGPT/Binoculars on your RTX GPU, auditing CrossRef/OpenAlex citations, and checking live Web + Academic + Local sources.
+        </div>
+      </div>
+
+      <!-- Native PDF Visual Overlay View -->
+      <div id="pdfViewerWrap" class="pdf-viewer-wrap" style="display:none">
+        <div class="pdf-legend-bar">
+          <div class="legend">
+            <span><i class="sw" style="background:rgba(6,182,212,0.55);border:1px solid #0891b2"></i>AI-Generated</span>
+            <span><i class="sw" style="background:rgba(168,85,247,0.50);border:1px solid #9333ea"></i>AI-Paraphrased / Humanized</span>
+            <span><i class="sw" style="background:rgba(245,158,11,0.38);border:1px solid #d97706"></i>Mixed</span>
+            <span><i class="sw" style="background:#e11d48"></i>Plagiarism Match (Click highlight to inspect)</span>
+          </div>
+          <div id="pdfMetaSummary" style="color:var(--muted); font-weight:600;"></div>
+        </div>
+        <div id="pdfPagesContainer" style="width:100%; display:flex; flex-direction:column; align-items:center; gap:18px;"></div>
+      </div>
+
+      <!-- Fallback Text / Citations / Flags Paper View -->
+      <div class="paper" id="reportPaperView" style="display:none">
+        <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid #e2e8f0; padding-bottom:10px; margin-bottom:14px; font-size:13px; color:var(--muted);">
+          <div><strong id="repFilename" style="color:var(--text)"></strong> · <span id="repWords"></span> words</div>
+          <div id="repModeBadge"></div>
+        </div>
+        <div class="legend" id="repLegend" style="margin-bottom:14px;">
+          <span><i class="sw" style="background:rgba(8,145,178,0.3);border:1px solid #0891b2"></i>AI-Generated</span>
+          <span><i class="sw" style="background:rgba(147,51,234,0.28);border:1px solid #9333ea"></i>AI-Paraphrased</span>
+          <span><i class="sw" style="background:rgba(217,119,6,0.22);border:1px solid #d97706"></i>Mixed</span>
+          <span><i class="sw" style="background:#e11d48"></i>Plagiarism Match</span>
+        </div>
+        <div id="annotatedBody" class="annotated-body"></div>
+        <div id="citationsFullView" style="display:none"></div>
+        <div id="flagsFullView" style="display:none"></div>
+      </div>
+    </div>
+
+    <!-- Pinned Sentence Forensic Inspector Drawer -->
+    <div class="inspector-drawer" id="inspectorBox"></div>
+  </section>
+
+  <!-- Right Turnitin Sidebar -->
+  <aside class="sidebar">
+    <!-- Dedicated AI vs Human Written Breakdown Box -->
+    <div class="authorship-box" id="authorshipBox">
+      <div class="authorship-head">
+        <span>Paper Authorship Breakdown</span>
+        <span id="authorshipVerdict" style="color:var(--muted); font-weight:700;">Awaiting scan</span>
+      </div>
+      <div class="authorship-grid">
+        <div class="auth-stat hum">
+          <div class="pct" id="humanPctVal">—</div>
+          <div class="lbl">Human</div>
+          <div class="wc" id="humanWcVal">0 words</div>
+        </div>
+        <div class="auth-stat ai-st">
+          <div class="pct" id="aiPctBoxVal">—</div>
+          <div class="lbl">AI Written</div>
+          <div class="wc" id="aiWcVal">0 words</div>
+        </div>
+        <div class="auth-stat mix-st">
+          <div class="pct" id="mixPctVal">—</div>
+          <div class="lbl">Mixed</div>
+          <div class="wc" id="mixWcVal">0 words</div>
+        </div>
+      </div>
+      <div class="comp-bar" title="Green = Human, Amber = Mixed, Cyan = AI-Generated, Purple = AI-Paraphrased">
+        <div class="comp-hum" id="compHumBar" style="width:0%"></div>
+        <div class="comp-mix" id="compMixBar" style="width:0%"></div>
+        <div class="comp-aigen" id="compAiGenBar" style="width:0%"></div>
+        <div class="comp-aipara" id="compAiParaBar" style="width:0%"></div>
+      </div>
+    </div>
+
+    <div class="score-strip">
+      <div class="score-card sim">
+        <div class="score-label">Similarity Index</div>
+        <div class="score-val" id="simScoreVal">—</div>
+        <div class="score-sub" id="simScoreSub">Awaiting scan</div>
+      </div>
+      <div class="score-card ai">
+        <div class="score-label">AI Writing Index</div>
+        <div class="score-val" id="aiScoreVal">—</div>
+        <div class="score-sub" id="aiScoreSub">Awaiting scan</div>
+        <div class="ai-split-bar" id="aiSplitBar" style="display:none">
+          <div class="ai-split-gen" id="aiSplitGen"></div>
+          <div class="ai-split-para" id="aiSplitPara"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Integrity Flags Panel -->
+    <div class="panel" id="flagsPanel" style="display:none">
+      <h3><span>Integrity Flags</span><span class="tag-red" id="flagCountBadge">0</span></h3>
+      <div id="flagsList"></div>
+    </div>
+
+    <!-- Citations Summary Panel -->
+    <div class="panel" id="citationsPanel" style="display:none">
+      <h3><span>References Audit</span><span id="citSummaryBadge" style="font-size:11px; color:var(--green)"></span></h3>
+      <div id="citationsMiniList"></div>
+    </div>
+
+    <!-- AI Signals Panel -->
+    <div class="panel">
+      <h3><span>AI Ensemble Signals</span><span id="aiDocProbBadge" style="font-size:11px; color:var(--cyan)"></span></h3>
+      <div id="aiSignalsBody">
+        <div class="empty-note">Upload a PDF/DOCX or paste text to inspect DeBERTa-v3-large, Fast-DetectGPT curvature, Binoculars ratio, Robotics calibration, and humanizer signals.</div>
+      </div>
+    </div>
+
+    <!-- Match Overview Panel -->
+    <div class="panel">
+      <h3><span>Match Overview</span><span id="sourcesScannedBadge" style="font-size:11px; color:var(--muted)"></span></h3>
+      <div class="cat-row" id="catBreakdown" style="display:none">
+        <div class="cat-box"><strong id="catInternet">0%</strong><span>Internet</span></div>
+        <div class="cat-box"><strong id="catPubs">0%</strong><span>Publications</span></div>
+        <div class="cat-box"><strong id="catLocal">0%</strong><span>Local Corpus</span></div>
+      </div>
+      <div id="sourcesList">
+        <div class="empty-note">Matched web pages, academic papers, and local corpus documents appear here ranked by similarity.</div>
+      </div>
+    </div>
+  </aside>
+</main>
+
+<!-- Local Corpus Modal -->
+<div class="modal-backdrop" id="corpusModal" onclick="if(event.target===this) closeCorpusModal()">
+  <div class="modal">
+    <div style="display:flex; justify-content:space-between; align-items:center;">
+      <h3 style="margin:0;">Local Reference Corpus (Plagiarism Comparison)</h3>
+      <button class="btn" onclick="closeCorpusModal()">Close</button>
+    </div>
+    <p style="margin:0; font-size:12px; color:var(--muted);">
+      Upload reference papers, theses, or past drafts (.pdf, .docx, .txt, .md). Every scan cross-checks against these files for exact and paraphrased plagiarism.
+    </p>
+    <input type="file" id="corpusUploadInput" multiple accept=".pdf,.tex,.latex,.docx,.txt,.md" onchange="uploadCorpusFiles(this.files)">
+    <div class="corpus-list" id="corpusListBox"><div class="empty-note">Loading...</div></div>
+  </div>
+</div>
+
+<!-- Robotics Lab & Self-Updating Radar Modal -->
+<div class="modal-backdrop" id="roboticsModal" onclick="if(event.target===this) closeRoboticsModal()">
+  <div class="modal">
+    <div style="display:flex; justify-content:space-between; align-items:center;">
+      <h3 style="margin:0;">Robotics Research Lab &amp; Self-Updating Detection Radar</h3>
+      <button class="btn" onclick="closeRoboticsModal()">Close</button>
+    </div>
+
+    <!-- Section 1: Pre-2022 arXiv cs.RO Calibration Trainer -->
+    <div class="panel" style="background:#f8fafc;">
+      <h3><span>1. Pre-2022 Robotics (cs.RO) Human Baseline Trainer</span><span id="calStatusBadge" class="chip">Not trained</span></h3>
+      <p style="margin:0 0 8px; font-size:12px; color:var(--muted);">
+        Fetches verified pre-ChatGPT (2017–2022) public OpenAlex/arXiv <code>cs.RO</code> robotics papers, generates matched AI robotics contrasts on your RTX GPU, trains a calibrated Robotics meta-detector, and auto-mines Robotics LLM tells.
+      </p>
+      <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap; margin-bottom:8px;">
+        <label style="font-size:12px;">arXiv cs.RO papers: <input type="number" id="trainSampleCount" value="24" min="12" max="60" style="width:56px; padding:3px 6px; border:1px solid #cbd5e1; border-radius:5px;"></label>
+        <button class="btn btn-primary" id="btnStartTrain" onclick="startRoboticsTraining()">Train / Refresh Robotics Calibration (RTX GPU)</button>
+      </div>
+      <div id="trainProgressBox" style="display:none; font-size:12px; margin-bottom:8px;">
+        <div id="trainProgressMsg" style="font-weight:600;"></div>
+        <div class="prog-bar"><div class="prog-fill" id="trainProgressFill" style="width:0%"></div></div>
+      </div>
+      <div id="calStatsBox" style="font-size:12px;"></div>
+      <div class="privacy-pill" style="margin-top:8px; margin-bottom:0;">
+        Strict Privacy: Trains ONLY on public pre-2022 OpenAlex/arXiv robotics abstracts — your uploaded papers are NEVER stored or trained on.
+      </div>
+    </div>
+
+    <!-- Section 2: Self-Updating Hugging Face Detectors & arXiv Radar -->
+    <div class="panel">
+      <h3>
+        <span>2. Live Detection Radar (Hugging Face Hub + Latest arXiv Papers)</span>
+        <button class="btn" style="padding:3px 9px; font-size:11px;" onclick="loadUpdateRadar(true)">Refresh Live</button>
+      </h3>
+      <div id="radarBody"><div class="empty-note">Click Refresh Live to scan Hugging Face Hub &amp; arXiv for newest AI detectors...</div></div>
+    </div>
+  </div>
+</div>
+
+<script>
+let selectedFile = null;
+let currentReport = null;
+let currentMode = "combined";
+let activeSourceId = null;
+let pdfZoom = 100;
+let forceTextView = false;
+
+// Poll GPU & model status
+async function pollStatus() {
+  try {
+    const r = await fetch("/api/status");
+    const d = await r.json();
+    const eng = d.engine || {};
+    document.getElementById("corpusCount").textContent = d.corpus_count ?? 0;
+    document.getElementById("roboticsBadge").style.display = d.robotics_calibrated ? "inline-block" : "none";
+    const dot = document.getElementById("engineDot");
+    const txt = document.getElementById("engineText");
+    dot.className = "dot";
+    if (eng.status === "ready") {
+      dot.classList.add("ready");
+      txt.textContent = `${eng.device} · Ready${eng.extra_model_id ? " (+1 extra)" : ""}`;
+      return;
+    } else if (eng.status === "partial") {
+      dot.classList.add("ready");
+      txt.textContent = `${eng.device} · Partial Ready`;
+    } else if (eng.status === "error") {
+      dot.classList.add("error");
+      txt.textContent = eng.detail || "Neural load error";
+      return;
+    } else {
+      txt.textContent = eng.detail || "Loading GPU models...";
+    }
+  } catch (e) {}
+  setTimeout(pollStatus, 2500);
+}
+pollStatus();
+
+// Live word count & drag/drop
+const inputEl = document.getElementById("inputText");
+inputEl.addEventListener("input", () => {
+  const wc = (inputEl.value.trim().match(/\b\w+\b/g) || []).length;
+  document.getElementById("liveWordCount").textContent = `${wc} words`;
+});
+
+const dz = document.getElementById("dropzone");
+dz.addEventListener("dragover", e => { e.preventDefault(); dz.classList.add("drag"); });
+dz.addEventListener("dragleave", () => dz.classList.remove("drag"));
+dz.addEventListener("drop", e => {
+  e.preventDefault(); dz.classList.remove("drag");
+  if (e.dataTransfer.files.length) handleFileSelect(e.dataTransfer.files[0]);
+});
+
+function handleFileSelect(file) {
+  if (!file) return;
+  selectedFile = file;
+  document.getElementById("dropzoneLabel").innerHTML =
+    `Selected: <strong>${esc(file.name)}</strong> (${(file.size/1024).toFixed(1)} KB) — ready for native in-document scan`;
+}
+
+function clearInput() {
+  selectedFile = null;
+  inputEl.value = "";
+  document.getElementById("fileInput").value = "";
+  document.getElementById("dropzoneLabel").innerHTML =
+    "Drop your <strong>PDF, LaTeX (.tex), DOCX, TXT, or MD</strong> research paper here, or click to browse";
+  document.getElementById("liveWordCount").textContent = "0 words";
+}
+
+function showInputView() {
+  // Zero-retention: purge previous scan bytes from volatile RAM when starting a new scan
+  if (currentReport?.scan_id) {
+    fetch(`/api/scan/${currentReport.scan_id}/purge`, { method: "POST" }).catch(() => {});
+  }
+  currentReport = null;
+  document.getElementById("inputView").style.display = "block";
+  document.getElementById("pdfViewerWrap").style.display = "none";
+  document.getElementById("reportPaperView").style.display = "none";
+  document.getElementById("reportBar").style.display = "none";
+  document.getElementById("inspectorBox").style.display = "none";
+  document.getElementById("btnNewScan").style.display = "none";
+  document.getElementById("btnExport").style.display = "none";
+  document.getElementById("btnDownloadPdf").style.display = "none";
+  document.getElementById("btnDownloadTex").style.display = "none";
+  document.getElementById("btnDownloadDocx").style.display = "none";
+}
+
+async function runScan() {
+  const txt = inputEl.value.trim();
+  if (!selectedFile && !txt) {
+    alert("Please upload a PDF/DOCX file or paste text first.");
+    return;
+  }
+
+  const fd = new FormData();
+  if (selectedFile) fd.append("file", selectedFile);
+  else fd.append("text", txt);
+
+  fd.append("aggressiveness", document.getElementById("aggressiveness").value);
+  fd.append("research_paper_mode", document.getElementById("chkResearch").checked);
+  fd.append("check_ai", document.getElementById("chkAI").checked);
+  fd.append("check_plagiarism", document.getElementById("chkPlag").checked);
+  fd.append("check_citations", document.getElementById("chkCitations").checked);
+  fd.append("enable_web", document.getElementById("chkWeb").checked);
+  fd.append("enable_academic", document.getElementById("chkAcad").checked);
+  fd.append("enable_local", document.getElementById("chkLocal").checked);
+  fd.append("exclude_quotes", document.getElementById("chkExQuotes").checked);
+  fd.append("exclude_bibliography", document.getElementById("chkExBib").checked);
+  fd.append("min_match_words", document.getElementById("minWords").value);
+
+  document.getElementById("inputView").style.display = "none";
+  document.getElementById("pdfViewerWrap").style.display = "none";
+  document.getElementById("reportPaperView").style.display = "none";
+  document.getElementById("inspectorBox").style.display = "none";
+  document.getElementById("loadingView").style.display = "flex";
+  document.getElementById("btnScan").disabled = true;
+
+  try {
+    const resp = await fetch("/api/analyze", { method: "POST", body: fd });
+    const data = await resp.json();
+    if (!resp.ok) throw new Error(data.detail || "Scan failed");
+    currentReport = data;
+    activeSourceId = null;
+    forceTextView = false;
+    currentMode = "combined";
+    document.querySelectorAll(".tab").forEach(t => t.classList.toggle("active", t.dataset.mode === "combined"));
+    renderReport(data);
+    pollStatus();
+  } catch (err) {
+    alert("Error: " + err.message);
+    document.getElementById("inputView").style.display = "block";
+  } finally {
+    document.getElementById("loadingView").style.display = "none";
+    document.getElementById("btnScan").disabled = false;
+  }
+}
+
+function renderReport(data) {
+  const doc = data.document || {};
+  const ai = data.ai;
+  const plag = data.plagiarism;
+  const cits = data.citations;
+
+  document.getElementById("reportBar").style.display = "flex";
+  document.getElementById("btnNewScan").style.display = "inline-flex";
+  document.getElementById("btnExport").style.display = "inline-flex";
+  document.getElementById("btnDownloadPdf").style.display = doc.has_pdf_preview ? "inline-flex" : "none";
+  document.getElementById("btnDownloadTex").style.display = doc.has_latex_preview ? "inline-flex" : "none";
+  document.getElementById("btnDownloadDocx").style.display = (doc.metadata?.format === "docx") ? "inline-flex" : "none";
+  document.getElementById("scanTiming").textContent = `${data.elapsed_seconds}s · ${doc.word_count || 0} words`;
+
+  // PDF tools bar
+  const pdfTools = document.getElementById("pdfTools");
+  if (doc.has_pdf_preview && (doc.pages || []).length) {
+    pdfTools.style.display = "flex";
+    const sel = document.getElementById("pageJump");
+    sel.innerHTML = doc.pages.map(p => `<option value="${p.page}">Page ${p.page + 1} / ${doc.pages.length}</option>`).join("");
+    document.getElementById("btnToggleTextView").textContent = "Text View";
+    document.getElementById("pdfMetaSummary").textContent = `${doc.filename} · ${doc.pages.length} pages${ai?.non_prose_skipped ? ` · ${ai.non_prose_skipped} non-prose items skipped` : ""}`;
+  } else {
+    pdfTools.style.display = "none";
+  }
+
+  document.getElementById("repFilename").textContent = doc.filename || "Submission";
+  document.getElementById("repWords").textContent = doc.word_count || 0;
+  document.getElementById("repModeBadge").innerHTML = `<span class="chip">${esc(ai?.aggressiveness || "ultra_aggressive")}</span>`;
+
+  // Sidebar Scores
+  if (plag) {
+    document.getElementById("simScoreVal").textContent = `${plag.overall_similarity_percent}%`;
+    document.getElementById("simScoreSub").textContent = `${plag.sources.length} matched source${plag.sources.length === 1 ? "" : "s"}`;
+    document.getElementById("sourcesScannedBadge").textContent = `${plag.sources_scanned} scanned`;
+    document.getElementById("catBreakdown").style.display = "grid";
+    document.getElementById("catInternet").textContent = `${plag.breakdown.internet_percent}%`;
+    document.getElementById("catPubs").textContent = `${plag.breakdown.publications_percent}%`;
+    document.getElementById("catLocal").textContent = `${plag.breakdown.local_corpus_percent}%`;
+  } else {
+    document.getElementById("simScoreVal").textContent = "OFF";
+    document.getElementById("simScoreSub").textContent = "Plagiarism disabled";
+    document.getElementById("catBreakdown").style.display = "none";
+  }
+
+  if (ai) {
+    const humPct = ai.human_percent ?? Math.max(0, 100 - (ai.overall_ai_percent || 0) - (ai.mixed_percent || 0));
+    const mixPct = ai.mixed_percent ?? 0;
+    const wb = ai.word_breakdown || {};
+    document.getElementById("authorshipVerdict").textContent = ai.verdict;
+    document.getElementById("humanPctVal").textContent = `${humPct.toFixed(1)}%`;
+    document.getElementById("aiPctBoxVal").textContent = `${ai.overall_ai_percent.toFixed(1)}%`;
+    document.getElementById("mixPctVal").textContent = `${mixPct.toFixed(1)}%`;
+    document.getElementById("humanWcVal").textContent = `${wb.human_words ?? 0} words`;
+    document.getElementById("aiWcVal").textContent = `${(wb.ai_generated_words ?? 0) + (wb.ai_paraphrased_words ?? 0)} words`;
+    document.getElementById("mixWcVal").textContent = `${wb.mixed_words ?? 0} words`;
+    document.getElementById("compHumBar").style.width = `${humPct}%`;
+    document.getElementById("compMixBar").style.width = `${mixPct}%`;
+    document.getElementById("compAiGenBar").style.width = `${ai.ai_generated_percent}%`;
+    document.getElementById("compAiParaBar").style.width = `${ai.ai_paraphrased_percent}%`;
+
+    document.getElementById("aiScoreVal").textContent = `${ai.overall_ai_percent}%`;
+    document.getElementById("aiScoreSub").textContent = `${ai.verdict} (${ai.ai_generated_percent}% gen / ${ai.ai_paraphrased_percent}% para)`;
+    document.getElementById("aiDocProbBadge").textContent = `Ensemble: ${Math.round(ai.document_probability * 100)}%`;
+    document.getElementById("aiSplitBar").style.display = "flex";
+    document.getElementById("aiSplitGen").style.width = `${ai.ai_generated_percent}%`;
+    document.getElementById("aiSplitPara").style.width = `${ai.ai_paraphrased_percent}%`;
+    renderAISignals(ai);
+  } else {
+    document.getElementById("authorshipVerdict").textContent = "AI disabled";
+    document.getElementById("humanPctVal").textContent = "—";
+    document.getElementById("aiPctBoxVal").textContent = "OFF";
+    document.getElementById("mixPctVal").textContent = "—";
+    document.getElementById("aiScoreVal").textContent = "OFF";
+    document.getElementById("aiScoreSub").textContent = "AI detection disabled";
+    document.getElementById("aiSplitBar").style.display = "none";
+  }
+
+  // Flags sidebar
+  const flags = doc.flags || [];
+  if (flags.length) {
+    document.getElementById("flagsPanel").style.display = "block";
+    document.getElementById("flagCountBadge").textContent = flags.length;
+    document.getElementById("flagsList").innerHTML = flags.map(renderFlagCard).join("");
+  } else {
+    document.getElementById("flagsPanel").style.display = "none";
+  }
+
+  // Citations sidebar summary
+  if (cits && cits.found > 0) {
+    document.getElementById("citationsPanel").style.display = "block";
+    document.getElementById("citSummaryBadge").textContent = `${cits.verified}/${cits.found} verified`;
+    const issues = cits.items.filter(i => i.status !== "verified");
+    document.getElementById("citationsMiniList").innerHTML = issues.length
+      ? issues.slice(0, 5).map(renderCitationCard).join("")
+      : `<div class="stats-chips"><span class="chip good">All ${cits.found} references verified via CrossRef / OpenAlex</span></div>`;
+  } else {
+    document.getElementById("citationsPanel").style.display = "none";
+  }
+
+  renderSourcesList(plag);
+  renderMainView();
+}
+
+function renderMainView() {
+  if (!currentReport) return;
+  const doc = currentReport.document || {};
+  const usePdf = doc.has_pdf_preview && !forceTextView && ["combined", "similarity", "ai"].includes(currentMode);
+
+  if (usePdf) {
+    document.getElementById("reportPaperView").style.display = "none";
+    document.getElementById("pdfViewerWrap").style.display = "flex";
+    renderPdfPagesAndOverlays();
+  } else {
+    document.getElementById("pdfViewerWrap").style.display = "none";
+    document.getElementById("reportPaperView").style.display = "block";
+    renderTextOrTabView();
+  }
+}
+
+function renderPdfPagesAndOverlays() {
+  const doc = currentReport.document;
+  const pages = doc.pages || [];
+  const container = document.getElementById("pdfPagesContainer");
+  const baseWidth = Math.round(790 * (pdfZoom / 100));
+
+  // Build page frames once per scan_id, then refresh overlay rects cheaply on mode/source changes
+  if (container.dataset.scanId !== currentReport.scan_id) {
+    container.dataset.scanId = currentReport.scan_id;
+    container.innerHTML = pages.map(p => `
+      <div class="pdf-page-card" id="pdf-page-${p.page}" style="width:${baseWidth}px; aspect-ratio:${p.width}/${p.height};">
+        <img src="/api/scan/${currentReport.scan_id}/page/${p.page}?dpi=155" alt="Page ${p.page + 1}" loading="lazy">
+        <div class="pdf-overlay-layer" id="pdf-overlay-${p.page}"></div>
+        <div class="pdf-page-label">Page ${p.page + 1} / ${pages.length}</div>
+      </div>
+    `).join("");
+  } else {
+    pages.forEach(p => {
+      const card = document.getElementById(`pdf-page-${p.page}`);
+      if (card) card.style.width = `${baseWidth}px`;
+    });
+  }
+
+  // Clear existing overlays
+  pages.forEach(p => {
+    const layer = document.getElementById(`pdf-overlay-${p.page}`);
+    if (layer) layer.innerHTML = "";
+  });
+
+  const aiSents = (currentReport.ai || {}).sentences || [];
+  const plagSpans = (currentReport.plagiarism || {}).spans || [];
+  const plagByStart = new Map(plagSpans.map(p => [p.start, p]));
+
+  // Draw AI highlights directly onto PDF page coordinates
+  if (currentMode === "combined" || currentMode === "ai") {
+    for (const s of aiSents) {
+      if (!s.boxes || !s.boxes.length) continue;
+      if (s.label === "human" || s.label === "skipped") continue;
+      if (currentMode === "combined" && plagByStart.has(s.start) && (!activeSourceId || plagByStart.get(s.start).source_id === activeSourceId)) {
+        continue;
+      }
+      const cls = s.label === "ai_generated" ? "hl-ai-gen" : (s.label === "ai_paraphrased" ? "hl-ai-para" : "hl-ai-mix");
+      const tip = `AI: ${Math.round(s.ai_prob * 100)}% (${s.label.replace("_", " ")}) — click to inspect`;
+      for (const b of s.boxes) {
+        const layer = document.getElementById(`pdf-overlay-${b.page}`);
+        if (!layer) continue;
+        const div = document.createElement("div");
+        div.className = `hl-rect ${cls}`;
+        div.dataset.start = s.start;
+        div.style.left = `${b.x0 * 100}%`;
+        div.style.top = `${b.y0 * 100}%`;
+        div.style.width = `${Math.max(0.4, (b.x1 - b.x0) * 100)}%`;
+        div.style.height = `${Math.max(0.6, (b.y1 - b.y0) * 100)}%`;
+        div.title = tip;
+        div.onclick = () => inspectSpan(s.start);
+        layer.appendChild(div);
+      }
+    }
+  }
+
+  // Draw Plagiarism highlights + numbered Turnitin badges directly onto PDF page coordinates
+  if (currentMode === "combined" || currentMode === "similarity") {
+    for (const p of plagSpans) {
+      if (!p.boxes || !p.boxes.length) continue;
+      if (activeSourceId && p.source_id !== activeSourceId) continue;
+      const tip = `[${p.rank}] ${p.source_title} (${p.match_type}, ${Math.round(p.similarity * 100)}%) — click to compare`;
+      p.boxes.forEach((b, idx) => {
+        const layer = document.getElementById(`pdf-overlay-${b.page}`);
+        if (!layer) return;
+        const div = document.createElement("div");
+        div.className = "hl-rect";
+        div.dataset.start = p.start;
+        div.style.left = `${b.x0 * 100}%`;
+        div.style.top = `${b.y0 * 100}%`;
+        div.style.width = `${Math.max(0.4, (b.x1 - b.x0) * 100)}%`;
+        div.style.height = `${Math.max(0.6, (b.y1 - b.y0) * 100)}%`;
+        div.style.background = `${p.color}4D`;
+        div.style.borderBottom = `2px solid ${p.color}`;
+        div.title = tip;
+        div.onclick = () => inspectSpan(p.start);
+        layer.appendChild(div);
+
+        if (idx === 0) {
+          const badge = document.createElement("div");
+          badge.className = "pdf-rank-badge";
+          badge.style.background = p.color;
+          badge.style.left = `${Math.max(1.2, b.x0 * 100)}%`;
+          badge.style.top = `${b.y0 * 100}%`;
+          badge.textContent = p.rank;
+          badge.title = tip;
+          badge.onclick = (e) => { e.stopPropagation(); inspectSpan(p.start); };
+          layer.appendChild(badge);
+        }
+      });
+    }
+  }
+}
+
+function renderTextOrTabView() {
+  const body = document.getElementById("annotatedBody");
+  const flagsBox = document.getElementById("flagsFullView");
+  const citBox = document.getElementById("citationsFullView");
+  const legend = document.getElementById("repLegend");
+
+  body.style.display = "none";
+  flagsBox.style.display = "none";
+  citBox.style.display = "none";
+  legend.style.display = "none";
+
+  if (currentMode === "flags") {
+    flagsBox.style.display = "block";
+    const flags = (currentReport.document || {}).flags || [];
+    flagsBox.innerHTML = flags.length
+      ? `<h3 style="margin-top:0">Document Integrity &amp; Evasion Forensics</h3>` + flags.map(renderFlagCard).join("")
+      : `<div class="empty-note" style="padding:36px 10px; font-size:13.5px;">Clean — no invisible Unicode characters, homoglyph spoofing, hidden DOCX runs, or microscopic font evasion detected.</div>`;
+    return;
+  }
+
+  if (currentMode === "citations") {
+    citBox.style.display = "block";
+    const cits = currentReport.citations;
+    if (!cits || !cits.found) {
+      citBox.innerHTML = `<div class="empty-note" style="padding:36px 10px; font-size:13.5px;">No REFERENCES / Bibliography entries detected in this submission.</div>`;
+      return;
+    }
+    citBox.innerHTML = `<h3 style="margin-top:0">Reference Verification (${cits.verified} Verified · ${cits.mismatch} Mismatch · ${cits.unverified} Unverified)</h3>`
+      + cits.items.map(renderCitationCard).join("");
+    return;
+  }
+
+  // Native LaTeX source highlight view (highlights prose spans directly inside the raw .tex file!)
+  body.style.display = "block";
+  legend.style.display = "flex";
+  const aiSents = (currentReport.ai || {}).sentences || [];
+  const plagSpans = (currentReport.plagiarism || {}).spans || [];
+  const plagByStart = new Map(plagSpans.map(p => [p.start, p]));
+
+  if (currentReport.document?.has_latex_preview && currentReport.raw_tex) {
+    body.className = "tex-source-box";
+    const rawTex = currentReport.raw_tex;
+    const ops = [];
+    for (const s of aiSents) {
+      const plag = plagByStart.get(s.start);
+      const showPlag = plag && (currentMode === "combined" || currentMode === "similarity");
+      const showAI = currentMode === "combined" || currentMode === "ai";
+      if (showPlag && plag.tex_range && (!activeSourceId || plag.source_id === activeSourceId)) {
+        ops.push({ rs: plag.tex_range[0], re: plag.tex_range[1], start: s.start, plag, ai: s });
+      } else if (showAI && s.tex_range && (s.label === "ai_generated" || s.label === "ai_paraphrased" || s.label === "mixed")) {
+        ops.push({ rs: s.tex_range[0], re: s.tex_range[1], start: s.start, plag: null, ai: s });
+      }
+    }
+    ops.sort((a, b) => a.rs - b.rs);
+    let html = "";
+    let cursor = 0;
+    for (const op of ops) {
+      if (op.rs < cursor || op.re <= op.rs) continue;
+      if (op.rs > cursor) html += esc(rawTex.slice(cursor, op.rs));
+      let cls = ["seg-sent"];
+      let style = "";
+      let badge = "";
+      if (op.plag) {
+        style = `background:${op.plag.color}28; border-bottom:2px solid ${op.plag.color};`;
+        badge = `<span class="src-badge" style="background:${op.plag.color}">${op.plag.rank}</span>`;
+      } else if (op.ai.label === "ai_generated") {
+        cls.push("ai-gen");
+      } else if (op.ai.label === "ai_paraphrased") {
+        cls.push("ai-para");
+      } else if (op.ai.label === "mixed") {
+        cls.push("ai-mix");
+      }
+      html += `<span class="${cls.join(" ")}" id="sent-${op.start}" data-start="${op.start}" style="${style}" onclick="inspectSpan(${op.start})">${badge}${esc(rawTex.slice(op.rs, op.re))}</span>`;
+      cursor = op.re;
+    }
+    if (cursor < rawTex.length) html += esc(rawTex.slice(cursor));
+    body.innerHTML = html;
+    return;
+  }
+
+  // Plain-text fallback view (pasted text, TXT/MD, DOCX, or user clicked "Text View")
+  body.className = "annotated-body";
+  const text = currentReport.clean_text || "";
+  let html = "";
+  let cursor = 0;
+  for (const s of aiSents) {
+    if (s.start > cursor) html += esc(text.slice(cursor, s.start));
+    const plag = plagByStart.get(s.start);
+    const showPlag = plag && (currentMode === "combined" || currentMode === "similarity");
+    const showAI = currentMode === "combined" || currentMode === "ai";
+    let cls = ["seg-sent"];
+    let style = "";
+    let badge = "";
+    if (showPlag && (!activeSourceId || plag.source_id === activeSourceId)) {
+      style = `background:${plag.color}22; border-bottom:3px solid ${plag.color};`;
+      badge = `<span class="src-badge" style="background:${plag.color}">${plag.rank}</span>`;
+    } else if (showAI) {
+      if (s.label === "ai_generated") cls.push("ai-gen");
+      else if (s.label === "ai_paraphrased") cls.push("ai-para");
+      else if (s.label === "mixed") cls.push("ai-mix");
+    }
+    html += `<span class="${cls.join(" ")}" id="sent-${s.start}" style="${style}" onclick="inspectSpan(${s.start})">${badge}${esc(text.slice(s.start, s.end))}</span>`;
+    cursor = s.end;
+  }
+  if (cursor < text.length) html += esc(text.slice(cursor));
+  body.innerHTML = html;
+}
+
+function setViewMode(mode, btn) {
+  currentMode = mode;
+  document.querySelectorAll(".tab").forEach(t => t.classList.remove("active"));
+  if (btn) btn.classList.add("active");
+  renderMainView();
+}
+
+function toggleTextFallback() {
+  forceTextView = !forceTextView;
+  document.getElementById("btnToggleTextView").textContent = forceTextView ? "PDF View" : "Text View";
+  renderMainView();
+}
+
+function changeZoom(delta) {
+  pdfZoom = Math.max(60, Math.min(160, pdfZoom + delta));
+  document.getElementById("zoomLabel").textContent = `${pdfZoom}%`;
+  renderPdfPagesAndOverlays();
+}
+
+function jumpToPage(pno) {
+  const el = document.getElementById(`pdf-page-${pno}`);
+  if (el) el.scrollIntoView({ behavior: "smooth", block: "start" });
+}
+
+function inspectSpan(startOffset) {
+  if (!currentReport) return;
+  document.querySelectorAll(".selected").forEach(el => el.classList.remove("selected"));
+  document.querySelectorAll(`[data-start="${startOffset}"]`).forEach(el => el.classList.add("selected"));
+  const txtEl = document.getElementById(`sent-${startOffset}`);
+  if (txtEl) txtEl.classList.add("selected");
+
+  const aiSent = ((currentReport.ai || {}).sentences || []).find(s => s.start === startOffset);
+  const plag = ((currentReport.plagiarism || {}).spans || []).find(p => p.start === startOffset);
+  const box = document.getElementById("inspectorBox");
+  box.style.display = "block";
+
+  let html = `<h4><span>Sentence Forensic Inspector</span><button class="btn" style="padding:2px 8px; font-size:11px;" onclick="document.getElementById('inspectorBox').style.display='none'">Close</button></h4>`;
+
+  if (plag) {
+    html += `<div style="margin-bottom:8px;">
+      <span class="src-badge" style="background:${plag.color}">${plag.rank}</span>
+      <strong>${esc(plag.source_title)}</strong>
+      <span class="tier-pill tier-${plag.match_type}" style="margin-left:5px;">${esc(plag.match_type.replace("_"," "))} · ${Math.round(plag.similarity*100)}%</span>
+      ${plag.source_url ? ` <a href="${esc(plag.source_url)}" target="_blank" rel="noopener" style="margin-left:6px;">Open source ↗</a>` : ""}
+      <div class="diff-grid">
+        <div class="diff-box"><small>Your Document</small>${esc(plag.matched_text)}</div>
+        <div class="diff-box"><small>Matched Source Excerpt</small>${esc(plag.source_excerpt)}</div>
+      </div>
+    </div>`;
+  }
+
+  if (aiSent) {
+    const reasons = (aiSent.reasons || []).length
+      ? `<div style="margin-top:6px;">${aiSent.reasons.map(r => `<span class="chip warn" style="margin-right:4px;">${esc(r)}</span>`).join("")}</div>`
+      : "";
+    html += `<div style="margin-bottom:5px; font-style:italic; color:#334155;">"${esc(aiSent.text.slice(0, 260))}${aiSent.text.length > 260 ? "..." : ""}"</div>
+    <div class="stats-chips">
+      <span class="chip">Fused AI: <strong>${Math.round(aiSent.ai_prob * 100)}%</strong> (${esc(aiSent.label)})</span>
+      ${aiSent.neural_prob !== null && aiSent.neural_prob !== undefined ? `<span class="chip">DeBERTa: ${Math.round(aiSent.neural_prob * 100)}%</span>` : ""}
+      ${aiSent.modernbert_prob !== null && aiSent.modernbert_prob !== undefined ? `<span class="chip">ModernBERT-8K: ${Math.round(aiSent.modernbert_prob * 100)}%</span>` : ""}
+      ${aiSent.curvature_z !== null ? `<span class="chip">Fast-DetectGPT z: ${aiSent.curvature_z}</span>` : ""}
+      ${aiSent.binoculars_ratio !== null ? `<span class="chip">Binoculars: ${aiSent.binoculars_ratio}</span>` : ""}
+      ${aiSent.perplexity !== null ? `<span class="chip">Perplexity: ${aiSent.perplexity}</span>` : ""}
+      <span class="chip">Stylometry: ${Math.round(aiSent.stylometry_prob * 100)}%</span>
+    </div>${reasons}`;
+
+    if (aiSent.label !== "human" && aiSent.label !== "skipped") {
+      const hints = aiSent.hints || [];
+      html += `<div class="hints-box">
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
+          <strong style="color:#0f766e;">How to Remove AI Signals from This Sentence:</strong>
+          <button class="btn btn-cyan" style="padding:4px 10px; font-size:11.5px;" id="btnGenAlt" onclick="requestAlternatives(${aiSent.start})">Generate Human-Style Alternatives (Local GPU)</button>
+        </div>
+        ${hints.length ? `<ul>${hints.map(h => `<li>${esc(h)}</li>`).join("")}</ul>` : ""}
+        <div id="alternativesBox"></div>
+      </div>`;
+    }
+  }
+  box.innerHTML = html;
+}
+
+async function requestAlternatives(startOffset) {
+  const aiSent = ((currentReport?.ai || {}).sentences || []).find(s => s.start === startOffset);
+  if (!aiSent) return;
+  const btn = document.getElementById("btnGenAlt");
+  const outBox = document.getElementById("alternativesBox");
+  if (btn) { btn.disabled = true; btn.textContent = "Generating on RTX GPU..."; }
+  if (outBox) outBox.innerHTML = `<div style="margin-top:6px; color:var(--muted);">Rewriting locally &amp; re-scoring with DeBERTa-v3-large...</div>`;
+
+  const fd = new FormData();
+  fd.append("sentence", aiSent.text);
+  try {
+    const r = await fetch("/api/suggest-rewrite", { method: "POST", body: fd });
+    const d = await r.json();
+    if (!r.ok) throw new Error(d.detail || "Rewrite failed");
+    const alts = d.alternatives || [];
+    if (!alts.length) {
+      outBox.innerHTML = `<div style="margin-top:6px; color:var(--muted);">No alternative generated — follow the replacement hints above.</div>`;
+    } else {
+      outBox.innerHTML = alts.map((a, idx) => {
+        const dropBadge = (a.new_ai_percent !== undefined && d.original_ai_percent !== null)
+          ? `<span class="chip ${a.new_ai_percent < 45 ? "good" : "warn"}">DeBERTa: ${d.original_ai_percent}% → <strong>${a.new_ai_percent}% AI</strong></span>`
+          : "";
+        return `<div class="alt-card">
+          <div class="alt-head">
+            <span><strong>Option ${idx + 1}: ${esc(a.style)}</strong> ${dropBadge}</span>
+            <button class="btn" style="padding:2px 8px; font-size:11px;" onclick="copyAltText(this, ${idx})">Copy</button>
+          </div>
+          <div id="alt-text-${idx}" style="line-height:1.5; color:#0f172a;">${esc(a.text)}</div>
+        </div>`;
+      }).join("");
+    }
+  } catch (err) {
+    outBox.innerHTML = `<div style="margin-top:6px; color:#dc2626;">Error: ${esc(err.message)}</div>`;
+  } finally {
+    if (btn) { btn.disabled = false; btn.textContent = "Regenerate Alternatives"; }
+  }
+}
+
+function copyAltText(btn, idx) {
+  const el = document.getElementById(`alt-text-${idx}`);
+  if (!el) return;
+  navigator.clipboard.writeText(el.textContent || "").then(() => {
+    btn.textContent = "Copied ✓";
+    setTimeout(() => { btn.textContent = "Copy"; }, 1400);
+  });
+}
+
+function focusSource(sourceId) {
+  activeSourceId = (activeSourceId === sourceId) ? null : sourceId;
+  renderSourcesList(currentReport.plagiarism);
+  if (currentMode === "ai" || currentMode === "flags" || currentMode === "citations") {
+    setViewMode("similarity", document.querySelector('.tab[data-mode="similarity"]'));
+  } else {
+    renderMainView();
+  }
+  if (activeSourceId) {
+    const first = (currentReport.plagiarism.spans || []).find(p => p.source_id === activeSourceId);
+    if (first) {
+      if (first.boxes && first.boxes.length && !forceTextView) {
+        const pg = document.getElementById(`pdf-page-${first.boxes[0].page}`);
+        if (pg) pg.scrollIntoView({ behavior: "smooth", block: "center" });
+      } else {
+        const el = document.getElementById(`sent-${first.start}`);
+        if (el) el.scrollIntoView({ behavior: "smooth", block: "center" });
+      }
+      inspectSpan(first.start);
+    }
+  }
+}
+
+function renderFlagCard(f) {
+  const samples = (f.samples || []).length ? `<div class="flag-samples">Samples: ${f.samples.map(esc).join(" · ")}</div>` : "";
+  return `<div class="flag-card ${f.severity === "critical" ? "critical" : ""}"><strong>[${esc(f.severity.toUpperCase())}] ${esc(f.title)} (${f.count})</strong><div>${esc(f.description)}</div>${samples}</div>`;
+}
+
+function renderCitationCard(c) {
+  return `<div class="cit-row">
+    <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; margin-bottom:3px;">
+      <strong>[${esc(c.index)}] ${esc(c.claimed_title)}</strong>
+      <span class="tier-pill tier-${esc(c.status)}">${esc(c.status)}</span>
+    </div>
+    <div style="color:var(--muted); font-size:11px;">
+      ${esc(c.note)}${c.url ? ` · <a href="${esc(c.url)}" target="_blank" rel="noopener">Verify ↗</a>` : ""}
+    </div>
+  </div>`;
+}
+
+function meterHtml(label, pct, color, extra = "") {
+  const clamped = Math.max(0, Math.min(100, pct));
+  return `<div class="meter"><div class="meter-head"><span>${esc(label)}</span><strong>${clamped.toFixed(1)}% ${extra}</strong></div><div class="meter-track"><div class="meter-fill" style="width:${clamped}%; background:${color}"></div></div></div>`;
+}
+
+function renderAISignals(ai) {
+  const s = ai.signals || {};
+  let html = "";
+  if (s.deberta_prob !== null && s.deberta_prob !== undefined) html += meterHtml("DeBERTa-v3-large (RAID #1)", s.deberta_prob * 100, "#0891b2");
+  if (s.modernbert_prob !== null && s.modernbert_prob !== undefined) html += meterHtml("ModernBERT-8K (RAID+MAGE Full-Doc)", s.modernbert_prob * 100, "#0d9488");
+  if (s.extra_detector_prob !== null && s.extra_detector_prob !== undefined) html += meterHtml("Secondary HF Detector", s.extra_detector_prob * 100, "#059669");
+  if (s.robotics_calibrated_prob !== null && s.robotics_calibrated_prob !== undefined) html += meterHtml("Robotics cs.RO Calibration", s.robotics_calibrated_prob * 100, "#16a34a");
+  if (s.fast_detect_prob !== null && s.fast_detect_prob !== undefined) html += meterHtml("Fast-DetectGPT (Full-Doc)", s.fast_detect_prob * 100, "#0284c7", `(z=${s.fast_detect_z})`);
+  if (s.binoculars_prob !== null && s.binoculars_prob !== undefined) html += meterHtml("Binoculars PPL/X-PPL", s.binoculars_prob * 100, "#4f46e5", `(r=${s.binoculars_ratio})`);
+  html += meterHtml("Stylometry & LLM Clichés", (s.stylometry_prob || 0) * 100, "#d97706");
+  html += meterHtml("AI-Humanizer / Paraphraser", (s.humanizer_prob || 0) * 100, "#9333ea");
+
+  html += `<div class="stats-chips">
+    <span class="chip">Burstiness CV: ${s.burstiness_cv ?? "—"}</span>
+    <span class="chip">MTLD: ${s.mtld ?? "—"}</span>
+    ${s.avg_perplexity ? `<span class="chip">Perplexity: ${s.avg_perplexity}</span>` : ""}
+    ${ai.prose_sentences_scored ? `<span class="chip">${ai.prose_sentences_scored} prose sents</span>` : ""}
+  </div>`;
+
+  if ((s.cliche_hits || []).length) {
+    html += `<div style="margin-top:8px; font-size:11px; font-weight:700; color:#475569;">Detected LLM Tells:</div>
+      <div class="stats-chips">${s.cliche_hits.slice(0, 8).map(h => `<span class="chip warn">${esc(h.phrase)} (${h.count}×)</span>`).join("")}</div>`;
+  }
+  document.getElementById("aiSignalsBody").innerHTML = html;
+}
+
+function renderSourcesList(plag) {
+  const box = document.getElementById("sourcesList");
+  if (!plag || !plag.sources.length) {
+    box.innerHTML = `<div class="empty-note">No matching sources found above the threshold.</div>`;
+    return;
+  }
+  box.innerHTML = plag.sources.map(src => `
+    <div class="source-item ${activeSourceId === src.id ? "active" : ""}" onclick="focusSource('${src.id}')">
+      <span class="src-badge" style="background:${src.color}; margin-top:2px;">${src.rank}</span>
+      <div class="source-info">
+        <div class="source-title">${esc(src.title)}</div>
+        <div class="source-meta">
+          <span class="tier-pill tier-${src.match_type}">${esc(src.match_type.replace("_", " "))}</span>
+          <span>${esc(src.category)} · ${esc(src.provider)}</span>
+          ${src.url ? `<a href="${esc(src.url)}" target="_blank" rel="noopener" onclick="event.stopPropagation()">Open ↗</a>` : ""}
+        </div>
+      </div>
+      <div class="source-pct">${src.match_percent}%</div>
+    </div>
+  `).join("");
+}
+
+// Downloads
+function downloadAnnotatedPdf() {
+  if (!currentReport?.scan_id) return;
+  const mode = ["combined", "similarity", "ai"].includes(currentMode) ? currentMode : "combined";
+  window.location.href = `/api/scan/${currentReport.scan_id}/annotated-pdf?mode=${mode}`;
+}
+function downloadAnnotatedTex() {
+  if (!currentReport?.scan_id) return;
+  const mode = ["combined", "similarity", "ai"].includes(currentMode) ? currentMode : "combined";
+  window.location.href = `/api/scan/${currentReport.scan_id}/annotated-tex?mode=${mode}`;
+}
+function downloadAnnotatedDocx() {
+  if (!currentReport?.scan_id) return;
+  window.location.href = `/api/scan/${currentReport.scan_id}/annotated-docx`;
+}
+async function exportHtmlReport() {
+  if (!currentReport) return;
+  const r = await fetch("/api/export-html", {
+    method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(currentReport),
+  });
+  const blob = await r.blob();
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = `${(currentReport.document?.filename || "Submission").replace(/\.[^.]+$/, "")}_Originality_AI_Report.html`;
+  a.click();
+  URL.revokeObjectURL(url);
+}
+
+// Local Corpus Modal
+async function openCorpusModal() {
+  document.getElementById("corpusModal").classList.add("open");
+  await refreshCorpusList();
+}
+function closeCorpusModal() { document.getElementById("corpusModal").classList.remove("open"); }
+async function refreshCorpusList() {
+  const r = await fetch("/api/corpus");
+  const d = await r.json();
+  const files = d.files || [];
+  document.getElementById("corpusCount").textContent = files.length;
+  document.getElementById("corpusListBox").innerHTML = files.length
+    ? files.map(f => `<div class="corpus-row"><span><strong>${esc(f.filename)}</strong> <small>(${f.size_kb} KB)</small></span><button class="btn" style="padding:2px 7px; font-size:11px; color:#dc2626;" onclick="deleteCorpusFile('${esc(f.filename)}')">Remove</button></div>`).join("")
+    : `<div class="empty-note">No local reference documents uploaded yet.</div>`;
+}
+async function uploadCorpusFiles(fileList) {
+  if (!fileList?.length) return;
+  const fd = new FormData();
+  for (const f of fileList) fd.append("files", f);
+  await fetch("/api/corpus/upload", { method: "POST", body: fd });
+  document.getElementById("corpusUploadInput").value = "";
+  await refreshCorpusList();
+}
+async function deleteCorpusFile(name) {
+  await fetch(`/api/corpus/${encodeURIComponent(name)}`, { method: "DELETE" });
+  await refreshCorpusList();
+}
+
+// Robotics Lab & Self-Updating Radar Modal
+let trainPollTimer = null;
+async function openRoboticsModal() {
+  document.getElementById("roboticsModal").classList.add("open");
+  await refreshRoboticsStatus();
+  await loadUpdateRadar(false);
+}
+function closeRoboticsModal() {
+  document.getElementById("roboticsModal").classList.remove("open");
+  if (trainPollTimer) { clearTimeout(trainPollTimer); trainPollTimer = null; }
+}
+async function refreshRoboticsStatus() {
+  const r = await fetch("/api/robotics/status");
+  const d = await r.json();
+  const cal = d.calibration;
+  const tr = d.training || {};
+
+  if (cal) {
+    document.getElementById("calStatusBadge").textContent = `Active · ROC-AUC ${cal.cv_roc_auc}`;
+    document.getElementById("calStatusBadge").className = "chip good";
+    const tells = (cal.mined_robotics_llm_tells || []).slice(0, 10)
+      .map(t => `<span class="chip warn">${esc(t.phrase)} (z=${t.z_score})</span>`).join("");
+    document.getElementById("calStatsBox").innerHTML = `
+      <div class="stats-chips">
+        <span class="chip good">Human cs.RO: ${cal.human_samples}</span>
+        <span class="chip">AI Robotics: ${cal.ai_samples}</span>
+        <span class="chip">CV Acc: ${(cal.cv_accuracy * 100).toFixed(1)}%</span>
+        <span class="chip">Human DeBERTa mean: ${cal.human_baseline_means?.deberta_prob ?? "—"}</span>
+        <span class="chip">AI DeBERTa mean: ${cal.ai_baseline_means?.deberta_prob ?? "—"}</span>
+      </div>
+      ${tells ? `<div style="margin-top:7px; font-size:11px; font-weight:700;">Auto-Mined Robotics LLM Tells:</div><div class="stats-chips">${tells}</div>` : ""}`;
+  }
+
+  const pbox = document.getElementById("trainProgressBox");
+  if (tr.status === "running") {
+    pbox.style.display = "block";
+    document.getElementById("trainProgressMsg").textContent = tr.message || "Training...";
+    document.getElementById("trainProgressFill").style.width = `${tr.progress || 10}%`;
+    document.getElementById("btnStartTrain").disabled = true;
+    trainPollTimer = setTimeout(refreshRoboticsStatus, 2000);
+  } else {
+    document.getElementById("btnStartTrain").disabled = false;
+    if (tr.status === "done" || tr.status === "error") {
+      pbox.style.display = "block";
+      document.getElementById("trainProgressMsg").textContent = tr.message;
+      document.getElementById("trainProgressFill").style.width = tr.status === "done" ? "100%" : "0%";
+      pollStatus();
+    } else {
+      pbox.style.display = "none";
+    }
+  }
+}
+async function startRoboticsTraining() {
+  const fd = new FormData();
+  fd.append("sample_count", document.getElementById("trainSampleCount").value);
+  await fetch("/api/robotics/train", { method: "POST", body: fd });
+  await refreshRoboticsStatus();
+}
+async function loadUpdateRadar(force) {
+  const box = document.getElementById("radarBody");
+  box.innerHTML = `<div class="empty-note">Scanning Hugging Face Hub &amp; arXiv...</div>`;
+  try {
+    const r = await fetch(`/api/updates/radar?force=${force}`);
+    const d = await r.json();
+    let html = `<div style="font-size:11.5px; font-weight:700; margin-bottom:6px;">Top Open-Source AI Detectors on Hugging Face Hub:</div>`;
+    html += (d.hf_detectors || []).slice(0, 6).map(m => `
+      <div class="radar-card">
+        <div>
+          <strong><a href="${esc(m.url)}" target="_blank" rel="noopener">${esc(m.model_id)}</a></strong>
+          <div style="font-size:11px; color:var(--muted);">${m.downloads.toLocaleString()} downloads · ★ ${m.likes} · updated ${esc(m.last_modified)}</div>
+        </div>
+        ${m.model_id !== "desklib/ai-text-detector-v1.01"
+          ? `<button class="btn" style="font-size:11px; padding:4px 8px;" onclick="hotLoadDetector('${esc(m.model_id)}', this)">Add to GPU</button>`
+          : `<span class="chip good">Primary Active</span>`}
+      </div>
+    `).join("") || `<div class="empty-note">No HF detectors returned.</div>`;
+
+    html += `<div style="font-size:11.5px; font-weight:700; margin:12px 0 6px;">Latest arXiv AI-Detection Research Papers:</div>`;
+    html += (d.latest_papers || []).slice(0, 5).map(p => `
+      <div class="radar-card" style="flex-direction:column; align-items:flex-start; gap:4px;">
+        <div><strong><a href="${esc(p.url)}" target="_blank" rel="noopener">${esc(p.title)}</a></strong> <span class="chip">${esc(p.published)}</span></div>
+        <div style="font-size:11px; color:var(--muted);">${esc(p.summary)}</div>
+      </div>
+    `).join("") || `<div class="empty-note">No recent arXiv papers returned.</div>`;
+    box.innerHTML = html;
+  } catch (e) {
+    box.innerHTML = `<div class="empty-note">Radar error: ${esc(e.message)}</div>`;
+  }
+}
+async function hotLoadDetector(modelId, btn) {
+  btn.disabled = true;
+  btn.textContent = "Loading...";
+  const fd = new FormData();
+  fd.append("model_id", modelId);
+  try {
+    const r = await fetch("/api/models/add-extra", { method: "POST", body: fd });
+    const d = await r.json();
+    if (!r.ok) throw new Error(d.detail || "Failed");
+    btn.textContent = "Active ✓";
+    pollStatus();
+  } catch (e) {
+    alert("Could not load model: " + e.message);
+    btn.disabled = false;
+    btn.textContent = "Add to GPU";
+  }
+}
+
+function esc(s) {
+  return String(s ?? "").replace(/[&<>"']/g, c => ({
+    "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+  }[c]));
+}
+</script>
+</body>
+</html>

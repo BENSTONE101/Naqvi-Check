@@ -1,0 +1,170 @@
+{
+  "trained_at": 1797012147,
+  "domain": "Pre-2022 Peer-Reviewed Robotics (OpenAlex / arXiv cs.RO)",
+  "human_samples": 20,
+  "user_human_chunks": 0,
+  "ai_samples": 20,
+  "cv_roc_auc": 1.0,
+  "cv_accuracy": 1.0,
+  "feature_names": [
+    "deberta_prob",
+    "modernbert_prob",
+    "stylometry_prob",
+    "burstiness_cv",
+    "mtld"
+  ],
+  "scaler_mean": [
+    0.65218,
+    0.98818,
+    0.41628,
+    0.30847,
+    91.75
+  ],
+  "scaler_scale": [
+    0.42501,
+    0.00128,
+    0.23909,
+    0.13079,
+    32.69599
+  ],
+  "coef": [
+    1.66427,
+    0.14471,
+    0.88542,
+    -0.15919,
+    1.46322
+  ],
+  "intercept": -0.36837,
+  "human_baseline_means": {
+    "deberta_prob": 0.304,
+    "modernbert_prob": 0.988,
+    "burstiness_cv": 0.371
+  },
+  "ai_baseline_means": {
+    "deberta_prob": 1.0,
+    "modernbert_prob": 0.988,
+    "burstiness_cv": 0.246
+  },
+  "mined_robotics_llm_tells": [
+    {
+      "phrase": "data",
+      "z_score": 2.66,
+      "ai_count": 17,
+      "human_count": 6
+    },
+    {
+      "phrase": "enhance",
+      "z_score": 2.61,
+      "ai_count": 11,
+      "human_count": 1
+    },
+    {
+      "phrase": "such",
+      "z_score": 2.44,
+      "ai_count": 13,
+      "human_count": 4
+    },
+    {
+      "phrase": "novel",
+      "z_score": 2.36,
+      "ai_count": 10,
+      "human_count": 2
+    },
+    {
+      "phrase": "multiple",
+      "z_score": 2.36,
+      "ai_count": 9,
+      "human_count": 1
+    },
+    {
+      "phrase": "challenges",
+      "z_score": 2.36,
+      "ai_count": 9,
+      "human_count": 1
+    },
+    {
+      "phrase": "systems",
+      "z_score": 2.15,
+      "ai_count": 10,
+      "human_count": 3
+    },
+    {
+      "phrase": "study",
+      "z_score": 2.15,
+      "ai_count": 10,
+      "human_count": 3
+    },
+    {
+      "phrase": "efficiency",
+      "z_score": 2.15,
+      "ai_count": 10,
+      "human_count": 3
+    },
+    {
+      "phrase": "integration",
+      "z_score": 2.1,
+      "ai_count": 8,
+      "human_count": 0
+    },
+    {
+      "phrase": "optimization",
+      "z_score": 2.05,
+      "ai_count": 7,
+      "human_count": 1
+    },
+    {
+      "phrase": "navigate",
+      "z_score": 2.05,
+      "ai_count": 7,
+      "human_count": 1
+    },
+    {
+      "phrase": "efficient",
+      "z_score": 2.02,
+      "ai_count": 8,
+      "human_count": 2
+    },
+    {
+      "phrase": "involves",
+      "z_score": 2.01,
+      "ai_count": 7,
+      "human_count": 0
+    },
+    {
+      "phrase": "this",
+      "z_score": 1.91,
+      "ai_count": 36,
+      "human_count": 28
+    },
+    {
+      "phrase": "scenarios",
+      "z_score": 1.9,
+      "ai_count": 6,
+      "human_count": 0
+    },
+    {
+      "phrase": "improving",
+      "z_score": 1.9,
+      "ai_count": 6,
+      "human_count": 0
+    },
+    {
+      "phrase": "complex environments",
+      "z_score": 1.9,
+      "ai_count": 6,
+      "human_count": 0
+    },
+    {
+      "phrase": "additionally",
+      "z_score": 1.9,
+      "ai_count": 6,
+      "human_count": 0
+    },
+    {
+      "phrase": "this research",
+      "z_score": 1.87,
+      "ai_count": 6,
+      "human_count": 1
+    }
+  ]
+}

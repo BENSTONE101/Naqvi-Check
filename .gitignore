@@ -1,0 +1,43 @@
+﻿# Python / Virtualenvs
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+*.class
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Build / Packaging
+build/
+dist/
+*.egg-info/
+*.lnk
+
+# Secrets / Local Config
+.env
+.env.*
+*.secrets
+.streamlit/secrets.toml
+
+# Local Data, Caches & Large Weights
+*.db
+*.sqlite
+*.sqlite3
+*.pt
+*.pth
+*.onnx
+*.keras
+*.h5
+*.zip
+*.mp4
+.paper_cache/
+updates_cache.json
+data_cache/
+output/
+
+# OS / IDE
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
